@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Farm Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <div class="nav-brand">
+                <span class="plant-icon">🌱</span>
+                <h1>Smart Farm Assistant</h1>
+            </div>
+            <div class="location-info">
+                <span class="location-icon">📍</span>
+                <span id="location-text">Detecting location...</span>
+                <div class="weather-info">
+                    <span class="weather-icon">☀️</span>
+                    <span>Summer</span>
+                    <span class="temp-indicator"></span>
+                </div>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme" title="Toggle theme">🌞</button>
+        </div>
+        <p class="tagline">Your AI-powered gardening and farming companion</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+                <div class="welcome-card">
+                    <h2>Welcome to Smart Farm Assistant! 👋</h2>
+                    <p>I'm your AI farming companion, ready to help with gardening advice, planting schedules, and agricultural tips.</p>
+                    
+                    <!-- User Input Form -->
+                    <div class="user-form">
+                        <h3>Tell me about yourself:</h3>
+                        
+                        <div class="form-group">
+                            <label for="userName">Your name:</label>
+                            <input type="text" id="userName" placeholder="Enter your name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="gardenType">Garden type:</label>
+                            <select id="gardenType">
+                                <option value="beginner">🌱 Beginner gardener</option>
+                                <option value="intermediate">🌿 Intermediate gardener</option>
+                                <option value="expert">🌳 Expert gardener</option>
+                                <option value="commercial">🚜 Commercial farmer</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="mainInterests">Main interests:</label>
+                            <select id="mainInterests">
+                                <option value="vegetables">🥕 Vegetables</option>
+                                <option value="fruits">🍎 Fruits</option>
+                                <option value="herbs">🌿 Herbs</option>
+                                <option value="flowers">🌸 Flowers</option>
+                                <option value="grains">🌾 Grains</option>
+                            </select>
+                        </div>
+                        
+                        <button class="start-btn" onclick="startChatting()">
+                            Start Chatting! 
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Smart Farm Chat (moved above former Seasonal Calendar) -->
+            <section id="chat-section" class="chat-section" hidden>
+                <div class="container">
+                    <div class="chat-card">
+                        <div class="chat-header">
+                            <span>💬 Smart Farm Chat</span>
+                            <small id="chat-subtitle">Ask anything about gardening and farming.</small>
+                        </div>
+                        <div id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Chat messages"></div>
+                        <div class="chat-input-row">
+                            <input id="chat-input" type="text" placeholder="Type your question..." aria-label="Your message" />
+                            <button id="chat-send" class="chat-send" aria-label="Send message">Send ➤</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Harvest Countdown -->
+    <section class="harvest-section">
+        <div class="container">
+            <div class="harvest-card">
+                <div class="harvest-header">
+                    <span>🗓️ Harvest Countdown</span>
+                    <small class="muted">Set your target harvest date and track the time remaining.</small>
+                </div>
+                <div class="harvest-controls">
+                    <input id="harvest-crop" type="text" placeholder="Crop (optional)" aria-label="Crop name" />
+                    <input id="harvest-date" type="date" aria-label="Harvest date" />
+                    <button id="harvest-start" class="start-btn" style="max-width:220px">Start Countdown</button>
+                    <button id="harvest-clear" class="chat-send" style="max-width:160px">Clear</button>
+                </div>
+                <div id="harvest-output" class="harvest-output" aria-live="polite">
+                    <div class="time-box"><span id="h-days">0</span><small>Days</small></div>
+                    <div class="time-box"><span id="h-hours">0</span><small>Hours</small></div>
+                    <div class="time-box"><span id="h-mins">0</span><small>Mins</small></div>
+                    <div class="time-box"><span id="h-secs">0</span><small>Secs</small></div>
+                </div>
+                <p id="harvest-status" class="harvest-status"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chatbox moved to main content above -->
+
+    <!-- Beginner-Friendly Farming -->
+    <section id="beginner-section" class="beginner-section">
+        <div class="beginner-card">
+            <div class="beginner-header">
+                <h2>Beginner-Friendly Farming</h2>
+                <span class="muted">Learn step-by-step and track progress</span>
+            </div>
+            <div class="beginner-controls">
+                <label class="toggle">
+                    <input type="checkbox" id="beginner-mode" />
+                    <span>First-time gardener mode</span>
+                </label>
+                <select id="beginner-crop" aria-label="Choose an easy crop">
+                    <option value="">Select an easy crop</option>
+                    <option value="lettuce">Lettuce</option>
+                    <option value="radish">Radish</option>
+                    <option value="spinach">Spinach</option>
+                    <option value="beans">Green Beans</option>
+                    <option value="marigold">Marigold (flower)</option>
+                </select>
+            </div>
+            <div class="beginner-grid">
+                <div class="beginner-col">
+                    <h3>Step-by-step gardening guides</h3>
+                    <ul id="beginner-steps" class="steps" aria-live="polite"></ul>
+                    <div class="progress-row">
+                        <div class="progress-bar"><span id="beginner-progress" style="width:0%"></span></div>
+                        <small id="beginner-progress-text" class="muted">0/0 steps complete</small>
+                    </div>
+                </div>
+                <div class="beginner-col">
+                    <h3>Common mistake prevention</h3>
+                    <ul id="beginner-mistakes" class="mistakes"></ul>
+                </div>
+                <div class="beginner-col">
+                    <h3>Basic gardening terminology</h3>
+                    <dl id="beginner-glossary" class="glossary"></dl>
+                </div>
+                <div class="beginner-col">
+                    <h3>Easy-to-grow crop recommendations</h3>
+                    <ul id="beginner-recos" class="recos"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
