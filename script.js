@@ -48,75 +48,142 @@ async function detectLocation() {
 // Run on page load
 window.addEventListener('DOMContentLoaded', detectLocation);
 
-// Theme toggle
-function setupThemeToggle() {
-  const btn = document.getElementById('theme-toggle');
-  if (!btn) return;
-
-  // Load saved preference
-  const saved = localStorage.getItem('sfa-theme');
-  if (saved === 'light') {
-    document.documentElement.classList.add('light');
-    btn.textContent = '🌙';
-    btn.setAttribute('aria-label', 'Switch to dark mode');
-    btn.title = 'Dark mode';
-  } else {
-    btn.textContent = '🌞';
-    btn.setAttribute('aria-label', 'Switch to light mode');
-    btn.title = 'Light mode';
-  }
-
-  btn.addEventListener('click', () => {
-    const root = document.documentElement;
-    const isLight = root.classList.toggle('light');
-    localStorage.setItem('sfa-theme', isLight ? 'light' : 'dark');
-    btn.textContent = isLight ? '🌙' : '🌞';
-    btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
-    btn.title = isLight ? 'Dark mode' : 'Light mode';
-  });
-}
 
 // Simple farming Q&A knowledge base
 const QA_DB = [
+  // Water Management
   {
-    q: [/tomato|tomatoes/i],
-    a: "Tomatoes prefer 6–8 hours of sun, well‑drained soil, and steady watering at the base. Space plants 45–60 cm apart, stake early, and feed with a balanced fertilizer every 2–3 weeks."
+    category: "water",
+    q: [/watering|how (often )?water|irrigation|dry|moist|drought|overwater/i],
+    a: "Water deeply but less often—aim for 2.5–4 cm per week including rain. Morning watering reduces disease risk. Mulch to keep moisture. Most vegetables need more water in hot weather."
   },
+  // Fertilization
   {
+    category: "nutrients",
+    q: [/compost|fertiliz(e|er)|feed|nutrient|manure|organic matter|nitrogen|phosphorus|potassium/i],
+    a: "Use mature compost to improve soil structure and biology. For fertilizer, apply a balanced N‑P‑K for leafy growth early, then switch to lower‑N for fruiting crops. Different plants have different needs."
+  },
+  // Pest Management
+  {
+    category: "pests",
+    q: [/pest|aphid|slug|snail|insect|bug|beetle|caterpillar|mite|disease|fungus|mildew/i],
+    a: "Encourage beneficials (ladybirds, lacewings), hand‑pick slugs at dusk, use beer traps or copper barriers, and keep plants healthy—stressed plants attract pests. For organic control, try neem oil or insecticidal soap."
+  },
+  // Soil Health
+  {
+    category: "soil",
+    q: [/soil|pH|amend|mulch|drainage|clay|sandy|loam|organic matter/i],
+    a: "Most vegetables prefer slightly acidic to neutral soil (pH 6.0–7.0). Add compost yearly, and test soil to guide lime or sulfur applications. Mulch with organic materials to conserve moisture and suppress weeds."
+  },
+  // Planting Times
+  {
+    category: "planting",
+    q: [/planting time|when to plant|season|calendar|schedule|frost date|germination/i],
+    a: "Plant cool‑season crops (lettuce, peas, brassicas) in early spring/fall; warm‑season (tomato, pepper, squash) after frost when soil is >13°C. Check your local frost dates for specific timing."
+  },
+  // Specific Crops - Tomatoes
+  {
+    category: "crops",
+    q: [/tomato|tomatoes/i],
+    a: "Tomatoes prefer 6–8 hours of sun, well‑drained soil, and steady watering at the base. Space plants 45–60 cm apart, stake early, and feed with a balanced fertilizer every 2–3 weeks. Avoid overhead watering to prevent disease."
+  },
+  // Specific Crops - Peppers
+  {
+    category: "crops",
     q: [/pepper|chili|capsicum/i],
     a: "Peppers love warmth (day 24–30°C) and even moisture. Start indoors if your season is short, harden off before transplanting, and avoid over‑fertilizing with nitrogen."
   },
+  // Herbs
   {
+    category: "crops",
     q: [/basil|herb/i],
     a: "Basil thrives in full sun and rich soil. Pinch tops to encourage bushiness, harvest regularly, and protect from temps below 10°C."
   },
+  // Leafy Greens
   {
-    q: [/compost|fertiliz(e|er)/i],
-    a: "Use mature compost to improve soil structure and biology. For fertilizer, apply a balanced N‑P‑K for leafy growth early, then switch to lower‑N for fruiting crops."
+    category: "crops",
+    q: [/lettuce|spinach|kale|greens|salad|leafy/i],
+    a: "Leafy greens prefer cool weather and partial shade in summer. Harvest outer leaves for 'cut and come again' production. Succession plant every 2-3 weeks for continuous harvest."
   },
+  // Container Gardening
   {
-    q: [/watering|how (often )?water/i],
-    a: "Water deeply but less often—aim for 2.5–4 cm per week including rain. Morning watering reduces disease risk. Mulch to keep moisture."
+    category: "containers",
+    q: [/container|pot|patio|balcony|small space|urban|vertical/i],
+    a: "Container gardens need larger pots (minimum 12 inches deep), quality potting mix, and more frequent watering and fertilizing. Choose compact varieties labeled for containers."
   },
+  // General Planting Instructions
   {
-    q: [/pest|aphid|slug|snail/i],
-    a: "Encourage beneficials (ladybirds, lacewings), hand‑pick slugs at dusk, use beer traps or copper barriers, and keep plants healthy—stressed plants attract pests."
+    category: "planting_general",
+    q: [/how to plant|way to plant|planting instructions|planting guide|how do I plant|steps to plant|method to plant/i],
+    a: "For most plants: 1) Prepare soil with compost, 2) Dig a hole twice as wide as the root ball, 3) Place plant at same depth as it was in pot, 4) Backfill with soil, 5) Water thoroughly, and 6) Apply mulch around base. Specific plants may have different requirements."
   },
+  // Vegetable Planting
   {
-    q: [/soil|pH|amend/i],
-    a: "Most vegetables prefer slightly acidic to neutral soil (pH 6.0–7.0). Add compost yearly, and test soil to guide lime or sulfur applications."
+    category: "planting_vegetables",
+    q: [/how to plant (vegetables|veggie|veg)|way to plant (vegetables|veggie|veg)|planting vegetables/i],
+    a: "For vegetables: 1) Choose a sunny location with 6-8 hours of light, 2) Prepare soil with compost, 3) Follow seed packet spacing instructions, 4) Plant at proper depth (usually 2-3 times seed diameter), 5) Water gently, and 6) Thin seedlings as needed. Cool-season crops like lettuce and peas prefer spring/fall, while warm-season crops like tomatoes need warmer soil."
   },
+  // Flower Planting
   {
-    q: [/planting time|when to plant|season/i],
-    a: "Plant cool‑season crops (lettuce, peas, brassicas) in early spring/fall; warm‑season (tomato, pepper, squash) after frost when soil is >13°C."
+    category: "planting_flowers",
+    q: [/how to plant (flowers|flower)|way to plant (flowers|flower)|planting flowers/i],
+    a: "For flowers: 1) Choose appropriate location based on sun requirements, 2) Prepare soil with organic matter, 3) For seeds, follow packet instructions for depth and spacing, 4) For transplants, dig hole slightly larger than root ball, 5) Water thoroughly after planting, 6) Apply mulch to retain moisture. Annuals provide quick color while perennials return year after year."
+  },
+  // Tree and Shrub Planting
+  {
+    category: "planting_trees",
+    q: [/how to plant (trees|tree|shrubs|shrub)|way to plant (trees|tree|shrubs|shrub)|planting (trees|tree|shrubs|shrub)/i],
+    a: "For trees and shrubs: 1) Dig hole 2-3 times wider than root ball but same depth, 2) Remove burlap/container, 3) Place tree in hole with root flare at soil level, 4) Backfill with original soil, 5) Create water basin around trunk, 6) Water deeply, and 7) Apply 2-3 inches of mulch keeping it away from trunk. Water regularly for first year until established."
+  },
+  // Herb Planting
+  {
+    category: "planting_herbs",
+    q: [/how to plant (herbs|herb)|way to plant (herbs|herb)|planting herbs/i],
+    a: "For herbs: 1) Choose sunny location with 6+ hours of light, 2) Ensure well-draining soil, 3) Space according to mature size, 4) Plant at same depth as nursery pot, 5) Water at base of plants, not leaves. Most herbs prefer slightly dry conditions over wet soil. Mediterranean herbs like rosemary and thyme need excellent drainage, while basil and parsley prefer more consistent moisture."
   }
 ];
 
 function findAnswer(question) {
+  // Normalize the question
+  const normalizedQuestion = question.toLowerCase().trim();
+  
+  // First try to find exact category matches
   for (const item of QA_DB) {
-    if (item.q.some((re) => re.test(question))) return item.a;
+    if (item.q.some((re) => re.test(normalizedQuestion))) {
+      return item.a;
+    }
   }
-  return "I’m not sure yet, but here’s a tip: include the crop (e.g., ‘tomato’), the problem (e.g., ‘yellow leaves’), and your climate/season for the best advice.";
+  
+  // If no direct match, look for partial keyword matches
+  const words = normalizedQuestion.split(/\s+/);
+  const matches = [];
+  
+  for (const item of QA_DB) {
+    // Convert regex patterns to strings to check for keyword matches
+    const patterns = item.q.map(re => re.toString().replace(/^\/|\/i$/g, '').split('|'));
+    const flatPatterns = [].concat(...patterns);
+    
+    // Count how many keywords match
+    let matchCount = 0;
+    for (const word of words) {
+      if (word.length < 3) continue; // Skip very short words
+      if (flatPatterns.some(pattern => word.includes(pattern) || pattern.includes(word))) {
+        matchCount++;
+      }
+    }
+    
+    if (matchCount > 0) {
+      matches.push({ item, score: matchCount });
+    }
+  }
+  
+  // Return the best match if any found
+  if (matches.length > 0) {
+    matches.sort((a, b) => b.score - a.score);
+    return matches[0].item.a;
+  }
+  
+  return "I'm not sure about that specific question, but I can help with topics like watering, fertilizing, pest control, soil health, or specific plants. Could you provide more details about what you're growing or the specific issue you're facing?";
 }
 
 // Chat History API (client-side)
